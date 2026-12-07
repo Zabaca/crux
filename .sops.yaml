@@ -11,6 +11,17 @@
 # to read every secret in it — the standard trade for deploy-on-merge, and the
 # same one foothill-metabolic makes.
 creation_rules:
+  # The first recipient of each rule below is a key held by the Key Broker at
+  # keys.zabaca.com (zbc ADR-0024). It is added beside the recipients each file
+  # already had; none is removed. Nothing uses it until the project sets
+  # `keyBroker: { url }` in zbc.config.ts.
+  - path_regex: environments/production/secrets\.yaml$
+    age: >-
+      age1yucz6xalh7mdxy3t7e658j946n7a22avldy5khzz5ld7cgf8cayq7933zg,
+      age1mkwj9hhvaer3ks5rd0ujzvmzwq56vdwlzruy2pld4zm6r73jl40qg4p343,
+      age125sdujhaks4ezxrk9p4uaxmhmqau0rwqwv0dtc6qal4vl8xuav4sgrfvdc,
+      age104ck7dcan0pd9z3h73skusp0g9anh59ummu2ddg0dyf4fl74x57q0yhwuj,
+      age1dhslnakk54dn5vd7q7hjuemrchwxtka0ux8nkvm4psp9u3g9hsxsjzvsdz
   - age: >-
       age1mkwj9hhvaer3ks5rd0ujzvmzwq56vdwlzruy2pld4zm6r73jl40qg4p343,
       age125sdujhaks4ezxrk9p4uaxmhmqau0rwqwv0dtc6qal4vl8xuav4sgrfvdc,
