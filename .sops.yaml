@@ -9,7 +9,7 @@
 # SOPS_AGE_KEY on Zabaca/crux, which the deploy workflow feeds to sops. It can
 # decrypt everything in this repo, so pushing a workflow to this repo is enough
 # to read every secret in it — the standard trade for deploy-on-merge, and the
-# same one foothill-metabolic makes.
+# same one another project of ours makes.
 creation_rules:
   # The first recipient of each rule below is a key held by the Key Broker at
   # keys.zabaca.com (zbc ADR-0024). It is added beside the recipients each file

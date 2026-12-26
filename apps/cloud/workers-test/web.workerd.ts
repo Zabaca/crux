@@ -44,11 +44,11 @@ beforeEach(async () => {
   await reset();
   db = createD1Db(env.DB);
   await applyD1Schema(env.DB);
-  await db.insert(users).values({ id: "USR-james", slug: "james", name: "James Lee" });
+  await db.insert(users).values({ id: "USR-ada", slug: "ada", name: "Ada Example" });
   await db
     .insert(workstreams)
-    .values({ id: "WS-crux", slug: "crux", title: "Crux", ownerId: "USR-james" });
-  corpusOwner = "USR-james";
+    .values({ id: "WS-crux", slug: "crux", title: "Crux", ownerId: "USR-ada" });
+  corpusOwner = "USR-ada";
 });
 
 /**
@@ -60,7 +60,7 @@ beforeEach(async () => {
  * joined, and the seed helpers file under whoever that is — which is the
  * arrangement a real browser Member is in, reading what they filed.
  */
-let corpusOwner = "USR-james";
+let corpusOwner = "USR-ada";
 
 /** Collect cookies from a response into a `cookie` header for the next request. */
 function cookieJar(res: Response): string {
@@ -101,7 +101,7 @@ async function inviteAndJoin(
   cookie: string;
   userId: string;
 }> {
-  const invite = await createInvite(db, { email, invitedById: "USR-james" });
+  const invite = await createInvite(db, { email, invitedById: "USR-ada" });
   const res = await post("/invite/accept", { token: invite.token, name });
   expect(res.status, "redeeming an invite ends at 'check your email'").toBe(200);
   const rows = await db.select().from(users);
@@ -205,7 +205,7 @@ describe("invite", () => {
   test("an invite is single-use", async () => {
     const invite = await createInvite(db, {
       email: "twice@example.com",
-      invitedById: "USR-james",
+      invitedById: "USR-ada",
     });
     const first = await post("/invite/accept", { token: invite.token, name: "First" });
     expect(first.status).toBe(200);
@@ -482,7 +482,7 @@ describe("read pages", () => {
     // now, "still a Member" and "owns nothing" arrive together — and the two
     // have to stay distinguishable, or a Member with nothing filed yet would be
     // bounced to `/signin` on their first visit.
-    await db.update(workstreams).set({ ownerId: "USR-james" }).where(eq(workstreams.id, "WS-crux"));
+    await db.update(workstreams).set({ ownerId: "USR-ada" }).where(eq(workstreams.id, "WS-crux"));
 
     const res = await get("/", { headers: { cookie } });
     expect(res.status).toBe(200);

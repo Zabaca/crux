@@ -53,11 +53,11 @@ describe("applyD1Schema", () => {
     await env.DB.prepare(
       `insert into users (id, slug, name, email, created_at) values (?, ?, ?, ?, ?)`,
     )
-      .bind("USR-james", "james", "James Lee", "james@zabaca.com", 1_700_000_000_000)
+      .bind("USR-ada", "ada", "Ada Example", "ada@example.com", 1_700_000_000_000)
       .run();
 
     const row = await env.DB.prepare(`select removed_at from users where id = ?`)
-      .bind("USR-james")
+      .bind("USR-ada")
       .first<{ removed_at: number | null }>();
     // Null, not 0: a Member who has never been removed has no removal time.
     expect(row?.removed_at).toBeNull();
@@ -79,7 +79,7 @@ describe("applyD1Schema", () => {
     await env.DB.prepare(
       `insert into users (id, slug, name, email, created_at) values (?, ?, ?, ?, ?)`,
     )
-      .bind("USR-james", "james", "James Lee", "james@zabaca.com", 1_700_000_000_000)
+      .bind("USR-ada", "ada", "Ada Example", "ada@example.com", 1_700_000_000_000)
       .run();
 
     await applyD1Schema(env.DB);
@@ -87,14 +87,14 @@ describe("applyD1Schema", () => {
     const row = await env.DB.prepare(
       `select name, removed_at, updated_at, claimed_by_user_id from users where id = ?`,
     )
-      .bind("USR-james")
+      .bind("USR-ada")
       .first<{
         name: string;
         removed_at: number | null;
         updated_at: number;
         claimed_by_user_id: string | null;
       }>();
-    expect(row?.name).toBe("James Lee");
+    expect(row?.name).toBe("Ada Example");
     expect(row?.removed_at).toBeNull();
     // Claiming's edge (ADR-0013) reaches an old database the same way: an
     // additive column, unset, which reads as "this Principal is its own human".
@@ -109,15 +109,15 @@ describe("applyD1Schema", () => {
     await env.DB.prepare(
       `insert into users (id, slug, name, email, created_at) values (?, ?, ?, ?, ?)`,
     )
-      .bind("USR-james", "james", "James Lee", "james@zabaca.com", 1_700_000_000_000)
+      .bind("USR-ada", "ada", "Ada Example", "ada@example.com", 1_700_000_000_000)
       .run();
 
     await applyD1Schema(env.DB);
 
     const row = await env.DB.prepare(`select name from users where id = ?`)
-      .bind("USR-james")
+      .bind("USR-ada")
       .first<{ name: string }>();
-    expect(row?.name).toBe("James Lee");
+    expect(row?.name).toBe("Ada Example");
   });
 
   test("workstream slugs are unique per owner, not per deployment", async () => {

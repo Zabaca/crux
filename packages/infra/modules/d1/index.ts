@@ -6,7 +6,7 @@ import { defineModule } from "../../src/define-module";
  * the REST API.
  *
  * Why schema application lives in an infra module rather than a shell step:
- * foothill-metabolic's turso instance applies its drizzle migrations inside
+ * another project's turso instance applies its drizzle migrations inside
  * `apply()` (`migrationsDir`), so `zbc apply` alone converges both the database
  * and the code. cedarpad had to put its D1 migrations in a wrapper script
  * instead — zbc's cloudflare module has no post-deploy hook and there is no D1

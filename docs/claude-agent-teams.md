@@ -33,7 +33,7 @@ Findings from inspecting Claude Code's `TeamCreate` / `SendMessage` machinery on
       "model": "claude-sonnet-4-6",
       "joinedAt": 1777475066934,
       "tmuxPaneId": "",
-      "cwd": "/Users/uptown/Projects/zabaca/crux",
+      "cwd": "/Users/me/Projects/crux",
       "subscriptions": []
     }
   ]
@@ -101,7 +101,7 @@ Observed example: teams `crux-mvp-2` and `test1` both had `leadSessionId = fa2ed
 {
   "pid": 23163,
   "sessionId": "fa2ed0cd-db01-4246-af83-e683df0210f1",
-  "cwd": "/Users/uptown/Projects/zabaca/crux",
+  "cwd": "/Users/me/Projects/crux",
   "startedAt": 1777474732140,
   "procStart": "Wed Apr 29 14:58:50 2026",
   "version": "2.1.123",

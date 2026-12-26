@@ -22,18 +22,18 @@ beforeEach(async () => {
   await reset();
   db = createD1Db(env.DB);
   await applyD1Schema(env.DB);
-  await db.insert(users).values({ id: "USR-james", slug: "james", name: "James Lee" });
+  await db.insert(users).values({ id: "USR-ada", slug: "ada", name: "Ada Example" });
 });
 
 describe("token lifecycle", () => {
   test("a minted token resolves to its user", async () => {
-    const { token } = await mintToken(db, { userId: "USR-james", name: "laptop" });
+    const { token } = await mintToken(db, { userId: "USR-ada", name: "laptop" });
     const who = await authenticateAndResolveScope(db, token);
-    expect(who?.principal.id).toBe("USR-james");
+    expect(who?.principal.id).toBe("USR-ada");
   });
 
   test("the plaintext token is returned once and is not stored verbatim", async () => {
-    const { token, id } = await mintToken(db, { userId: "USR-james" });
+    const { token, id } = await mintToken(db, { userId: "USR-ada" });
     expect(token.startsWith("crux_")).toBe(true);
     // The row must not hold the plaintext token.
     const { apiTokens } = await import("../src/db/schema.js");
@@ -44,14 +44,14 @@ describe("token lifecycle", () => {
   });
 
   test("a wrong token does not authenticate", async () => {
-    await mintToken(db, { userId: "USR-james" });
+    await mintToken(db, { userId: "USR-ada" });
     expect(await authenticateAndResolveScope(db, "crux_not_a_real_token")).toBeNull();
   });
 
   test("a revoked token stops working", async () => {
-    const { token, id } = await mintToken(db, { userId: "USR-james" });
+    const { token, id } = await mintToken(db, { userId: "USR-ada" });
     expect(await authenticateAndResolveScope(db, token)).not.toBeNull();
-    await revokeToken(db, { tokenId: id, userId: "USR-james" });
+    await revokeToken(db, { tokenId: id, userId: "USR-ada" });
     expect(await authenticateAndResolveScope(db, token)).toBeNull();
   });
 });
