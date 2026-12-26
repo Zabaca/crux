@@ -35,7 +35,7 @@
   // account in cloud.ts, which is what makes that possible.
   //
   // Declaring any route retires the `*.workers.dev` subdomain unless
-  // `workers_dev: true` is also set, so crux-cloud.james-99a.workers.dev now
+  // `workers_dev: true` is also set, so the Worker's workers.dev address now
   // 404s at the edge and this is the only way in. That is deliberate — one
   // address means a browser session, whose cookie is bound to the origin that
   // issued it, cannot be stranded on a hostname nobody uses.

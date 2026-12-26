@@ -48,18 +48,18 @@ beforeEach(async () => {
     },
   });
   await db.insert(users).values({
-    id: "USR-james",
-    slug: "james",
-    name: "James",
-    email: "james@zabaca.com",
+    id: "USR-ada",
+    slug: "ada",
+    name: "Ada",
+    email: "ada@example.com",
   });
 });
 
 describe("signing in with a magic link", () => {
   test("mails a link to a Member and the link mints a session for that row", async () => {
-    expect(await requestLink("james@zabaca.com")).toBe("sent");
+    expect(await requestLink("ada@example.com")).toBe("sent");
     expect(sent).toHaveLength(1);
-    expect(sent[0]?.to).toBe("james@zabaca.com");
+    expect(sent[0]?.to).toBe("ada@example.com");
     expect(sent[0]?.subject).toContain("Test Workspace");
 
     const verified = await auth.api.magicLinkVerify({
@@ -73,7 +73,7 @@ describe("signing in with a magic link", () => {
     const session = await auth.api.getSession({
       headers: new Headers({ cookie: verified.headers.getSetCookie().join("; ") }),
     });
-    expect(session?.user.id).toBe("USR-james");
+    expect(session?.user.id).toBe("USR-ada");
   });
 
   test("sends nothing at all to an address with no users row", async () => {
@@ -84,7 +84,7 @@ describe("signing in with a magic link", () => {
   });
 
   test("a link is spent by the first use", async () => {
-    await requestLink("james@zabaca.com");
+    await requestLink("ada@example.com");
     const token = tokenFromLastEmail();
 
     const first = await auth.api.magicLinkVerify({
@@ -103,7 +103,7 @@ describe("signing in with a magic link", () => {
   });
 
   test("what lands in the database is not a usable link", async () => {
-    await requestLink("james@zabaca.com");
+    await requestLink("ada@example.com");
     const token = tokenFromLastEmail();
     const stored = await env.DB.prepare("SELECT value, identifier FROM auth_verifications").all();
     const serialized = JSON.stringify(stored.results);
@@ -113,93 +113,89 @@ describe("signing in with a magic link", () => {
 
 describe("removal", () => {
   test("a removed Member is never mailed a link again", async () => {
-    expect(await requestLink("james@zabaca.com")).toBe("sent");
+    expect(await requestLink("ada@example.com")).toBe("sent");
     expect(sent).toHaveLength(1);
 
-    expect(await removeMember(db, { userId: "USR-james" })).toBe(true);
+    expect(await removeMember(db, { userId: "USR-ada" })).toBe(true);
 
     // Not "the link is refused after the click" — nothing is sent at all, which
     // is the same gate a never-invited address meets.
-    expect(await requestLink("james@zabaca.com")).toBe("not-a-member");
+    expect(await requestLink("ada@example.com")).toBe("not-a-member");
     expect(sent).toHaveLength(1);
   });
 
   test("re-inviting a removed address reinstates that row, not a second identity", async () => {
-    await db
-      .insert(workstreams)
-      .values({ id: "WS-x", slug: "x", title: "X", ownerId: "USR-james" });
+    await db.insert(workstreams).values({ id: "WS-x", slug: "x", title: "X", ownerId: "USR-ada" });
     await db.insert(problems).values({
       workstreamId: "WS-x",
       title: "filed before they left",
       description: "d",
-      createdById: "USR-james",
+      createdById: "USR-ada",
     });
 
-    await removeMember(db, { userId: "USR-james" });
-    expect(await requestLink("james@zabaca.com")).toBe("not-a-member");
+    await removeMember(db, { userId: "USR-ada" });
+    expect(await requestLink("ada@example.com")).toBe("not-a-member");
 
     // The way back in is the same door as the way in: an invite, redeemed.
-    const outcome = await ensureMember(db, { email: "james@zabaca.com", name: "James" });
-    expect(outcome).toEqual({ userId: "USR-james", created: false });
+    const outcome = await ensureMember(db, { email: "ada@example.com", name: "Ada" });
+    expect(outcome).toEqual({ userId: "USR-ada", created: false });
 
-    expect(await requestLink("james@zabaca.com")).toBe("sent");
+    expect(await requestLink("ada@example.com")).toBe("sent");
     // One row, and the Problem still points at it. A second identity here would
     // strand everything the first one authored.
     expect(await db.select().from(users)).toHaveLength(1);
-    expect((await db.select().from(problems))[0]?.createdById).toBe("USR-james");
+    expect((await db.select().from(problems))[0]?.createdById).toBe("USR-ada");
   });
 
   test("removing twice is a no-op, not a second removal", async () => {
-    expect(await removeMember(db, { userId: "USR-james" })).toBe(true);
-    expect(await removeMember(db, { userId: "USR-james" })).toBe(false);
+    expect(await removeMember(db, { userId: "USR-ada" })).toBe(true);
+    expect(await removeMember(db, { userId: "USR-ada" })).toBe(false);
     expect(await removeMember(db, { userId: "USR-nobody" })).toBe(false);
   });
 });
 
 describe("joining", () => {
   test("re-uses a migrated row, keeping its authorship", async () => {
-    await db
-      .insert(workstreams)
-      .values({ id: "WS-x", slug: "x", title: "X", ownerId: "USR-james" });
+    await db.insert(workstreams).values({ id: "WS-x", slug: "x", title: "X", ownerId: "USR-ada" });
     await db.insert(problems).values({
       workstreamId: "WS-x",
       title: "something worth solving",
       description: "filed before the corpus moved to the cloud",
-      createdById: "USR-james",
+      createdById: "USR-ada",
     });
 
     const outcome = await ensureMember(db, {
-      email: "james@zabaca.com",
-      name: "James Someone-Else",
+      email: "ada@example.com",
+      name: "Ada Someone-Else",
     });
-    expect(outcome).toEqual({ userId: "USR-james", created: false });
+    expect(outcome).toEqual({ userId: "USR-ada", created: false });
 
     // One identity, and the Problem still points at it.
     expect(await db.select().from(users)).toHaveLength(1);
     const authored = await db.select().from(problems);
-    expect(authored[0]?.createdById).toBe("USR-james");
+    expect(authored[0]?.createdById).toBe("USR-ada");
   });
 
   test("creates a row for a new address, which can then be mailed a link", async () => {
-    expect(await requestLink("newcomer@zabaca.com")).toBe("not-a-member");
+    expect(await requestLink("newcomer@example.com")).toBe("not-a-member");
 
-    const outcome = await ensureMember(db, { email: "newcomer@zabaca.com", name: "Newcomer" });
+    const outcome = await ensureMember(db, { email: "newcomer@example.com", name: "Newcomer" });
     expect(outcome.created).toBe(true);
 
-    expect(await requestLink("newcomer@zabaca.com")).toBe("sent");
+    expect(await requestLink("newcomer@example.com")).toBe("sent");
     expect(sent).toHaveLength(1);
   });
 
   test("normalizes the address, so a shouted invite is the same Member", async () => {
-    const outcome = await ensureMember(db, { email: "  JAMES@Zabaca.com ", name: "James" });
-    expect(outcome).toEqual({ userId: "USR-james", created: false });
+    const outcome = await ensureMember(db, { email: "  ADA@Example.com ", name: "Ada" });
+    expect(outcome).toEqual({ userId: "USR-ada", created: false });
   });
 
   test("gives a colliding slug a suffix rather than failing the insert", async () => {
-    // `james@other.example` derives the slug `james`, which USR-james holds.
-    const outcome = await ensureMember(db, { email: "james@other.example", name: "Other James" });
+    // `ada@other.example` derives the slug `ada`, which USR-ada holds.
+    const outcome = await ensureMember(db, { email: "ada@other.example", name: "Other Ada" });
     expect(outcome.created).toBe(true);
     const rows = await db.select().from(users);
-    expect(rows.map((r) => r.slug).sort()).toEqual(["james", "james-2"]);
+    expect(rows.map((r) => r.slug).sort()).toEqual(["ada", "ada-2"]);
   });
 });

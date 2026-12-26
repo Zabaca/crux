@@ -37,7 +37,7 @@ const query = (q: unknown) => call("/v1/query", { method: "POST", body: JSON.str
  * `stubFor` keys it: on the root Principal, which for this unlinked token is
  * the token's own user. */
 async function viewBlob(): Promise<Record<string, unknown>> {
-  const stub = env.VIEW_STATE.get(env.VIEW_STATE.idFromName("USR-james"));
+  const stub = env.VIEW_STATE.get(env.VIEW_STATE.idFromName("USR-ada"));
   return (await (await stub.fetch("https://view-state/read")).json()) as Record<string, unknown>;
 }
 
@@ -59,13 +59,13 @@ beforeEach(async () => {
   await reset();
   db = createD1Db(env.DB);
   await applyD1Schema(env.DB);
-  await db.insert(users).values({ id: "USR-james", slug: "james", name: "James Lee" });
+  await db.insert(users).values({ id: "USR-ada", slug: "ada", name: "Ada Example" });
   // Owned by the token's Principal: since ADR-0013 a Workstream nobody owns is
   // a Workstream nobody can read, so an unowned seed would 404 every read here.
   await db
     .insert(workstreams)
-    .values({ id: "WS-crux", slug: "crux", title: "Crux", ownerId: "USR-james" });
-  token = (await mintToken(db, { userId: "USR-james" })).token;
+    .values({ id: "WS-crux", slug: "crux", title: "Crux", ownerId: "USR-ada" });
+  token = (await mintToken(db, { userId: "USR-ada" })).token;
 });
 
 describe("GET /health", () => {
@@ -115,7 +115,7 @@ describe("bearer auth on /v1", () => {
   // pins it where the CLI actually meets it rather than at the function.
   test("a removed Member's token stops authenticating, without being revoked", async () => {
     expect((await call("/v1/view")).status).toBe(200);
-    expect(await removeMember(db, { userId: "USR-james" })).toBe(true);
+    expect(await removeMember(db, { userId: "USR-ada" })).toBe(true);
     expect((await call("/v1/view")).status).toBe(401);
   });
 
@@ -200,7 +200,7 @@ describe("POST /v1/query — SEARCH", () => {
   async function seedCorpus() {
     await db
       .insert(workstreams)
-      .values({ id: "WS-farm", slug: "farm", title: "Farm", ownerId: "USR-james" });
+      .values({ id: "WS-farm", slug: "farm", title: "Farm", ownerId: "USR-ada" });
     await dispatch({
       kind: "ADD_PROBLEM",
       payload: {
@@ -219,7 +219,7 @@ describe("POST /v1/query — SEARCH", () => {
     });
     await dispatch({
       kind: "ADD_OBSERVATION",
-      payload: { workstream: "WS-crux", content: "James lost his auth token again mid-demo." },
+      payload: { workstream: "WS-crux", content: "Ada lost her auth token again mid-demo." },
     });
   }
 
@@ -239,7 +239,7 @@ describe("POST /v1/query — SEARCH", () => {
     expect(crux.description).toBe("Tokens expire mid-session and the CLI says nothing.");
     expect(crux.workstreamSlug).toBe("crux");
     expect(result.observations.map((o) => o.content)).toEqual([
-      "James lost his auth token again mid-demo.",
+      "Ada lost her auth token again mid-demo.",
     ]);
     expect(result.observations[0]!.workstreamSlug).toBe("crux");
   });
@@ -325,7 +325,7 @@ describe("POST /v1/dispatch — writes", () => {
     expect(((await res.json()) as { result: { ok: boolean } }).result.ok).toBe(true);
     const rows = await db.select().from(problems);
     expect(rows).toHaveLength(1);
-    expect(rows[0]!.createdById).toBe("USR-james");
+    expect(rows[0]!.createdById).toBe("USR-ada");
   });
 
   test("a refused view event surfaces as an error envelope", async () => {
@@ -659,7 +659,7 @@ describe("Attempts", () => {
       label: "Rewrite the ingest path",
       status: "open",
       closingNote: null,
-      createdById: "USR-james",
+      createdById: "USR-ada",
     });
   });
 
@@ -1324,7 +1324,7 @@ describe("change events name the Workstream they came from", () => {
   test("a mutation in another Workstream names that one instead", async () => {
     await db
       .insert(workstreams)
-      .values({ id: "WS-farm", slug: "farm", title: "Farm", ownerId: "USR-james" });
+      .values({ id: "WS-farm", slug: "farm", title: "Farm", ownerId: "USR-ada" });
     const filed = (await (
       await dispatch({
         kind: "ADD_PROBLEM",
